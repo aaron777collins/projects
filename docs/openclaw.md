@@ -10,7 +10,7 @@
 ## 📊 Project Details
 
 - **Primary Language:** None
-- **Languages Used:** TypeScript, Swift, Kotlin, Shell, JavaScript, CSS, Go, Python, HTML, Dockerfile
+- **Languages Used:** Not specified
 - **License:** MIT License
 - **Created:** February 17, 2026
 - **Last Updated:** February 17, 2026
