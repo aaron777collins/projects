@@ -3,6 +3,7 @@
 ## 🔗 Quick Links
 
 - [View on GitHub](https://github.com/aaron777collins/bible-study-lab)
+- [GitHub Pages Site](https://www.aaroncollins.info/bible-study-lab/)
 
 ## 📊 Project Details
 
