@@ -183,6 +183,7 @@ nav:
       - COMP4400A5: COMP4400A5.md
     - Rust:
       - codehaven-forge: codehaven-forge.md
+      - model-relay: model-relay.md
     - Shell:
       - BashFunctions: BashFunctions.md
       - bible-drawing-pipeline: bible-drawing-pipeline.md
