@@ -5838,12 +5838,12 @@
 <h2 id="quick-links">🔗 Quick Links</h2>
 <ul>
 <li><a href="https://github.com/aaron777collins/model-relay">View on GitHub</a></li>
-<li><a href="https://github.com/aaron777collins/model-relay/releases/tag/v0.4.0">Latest Release: v0.4.0 — standard context_length in /v1/models</a> (December 11, 2026)</li>
+<li><a href="https://github.com/aaron777collins/model-relay/releases/tag/v0.5.0">Latest Release: v0.5.0 — vision-aware routing, prefix-match cache affinity, worker pause toggle</a> (December 14, 2026)</li>
 </ul>
 <h2 id="project-details">📊 Project Details</h2>
 <ul>
 <li><strong>Primary Language:</strong> Rust</li>
-<li><strong>Languages Used:</strong> Rust, JavaScript, HTML, CSS</li>
+<li><strong>Languages Used:</strong> Rust, JavaScript, CSS, HTML</li>
 <li><strong>License:</strong> None</li>
 <li><strong>Created:</strong> December 09, 2026</li>
 <li><strong>Last Updated:</strong> December 09, 2026</li>
@@ -5854,11 +5854,22 @@
 outbound local model workers.</p>
 <p>Run a small API on a server; attach GPUs around the world as workers; let
 each owner get their own machines back first — with transparent preemption,
-fast/slow pools, session-sticky prompt caching, and a live dashboard.</p>
+fast/slow pools, prefix-match prompt-cache routing, and a live dashboard.</p>
+<blockquote>
+<p><strong>Source repo:</strong> <a href="https://github.com/aaron777collins/model-relay"><code>github.com/aaron777collins/model-relay</code></a>
+— this README is the single source of truth. The live server embeds it:
+<code>GET /README.md</code> (and <code>/docs/HOW-TO-ADD-A-WORKER.md</code>,
+<code>/docs/HOW-TO-SETUP-A-SERVER.md</code>) serve the same files, so the dashboard
+login page and the docs never drift from GitHub.</p>
+<ul>
+<li><a href="docs/HOW-TO-ADD-A-WORKER.md">How to add a worker</a> — attach a machine with a local model server to a running pool</li>
+<li><a href="docs/HOW-TO-SETUP-A-SERVER.md">How to set up a server</a> — run your own <code>relayd</code> hub</li>
+</ul>
+</blockquote>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>                        ┌─────────────────────────────┐
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   your code / apps     │        relayd (server)      │
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   ── OpenAI API ─────► │  owner auth · scheduling    │
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   Bearer &lt;pw or key&gt;     │  fast/slow pools · sticky   │
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   Bearer &lt;pw or key&gt;     │  fast/slow · prefix match  │
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>                        │  cache · dashboard          │
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                        └──────────▲──────────────────┘
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                                   │ wss:// (workers dial out)
@@ -5884,10 +5895,33 @@ loopback), so machines behind NAT or firewalls need no ports forwarded.</p>
 <li><strong>Fast / slow pools</strong> — rank workers by measured speed; <code>fast</code> requests
   fall back to any free matching worker, <code>slow</code> requests prefer the
   leisurely ones.</li>
+<li><strong>Vision-aware routing</strong> — the relay <em>discovers</em> vision support itself:
+  for each worker model it sends a tiny 1x1-image chat completion through the
+  worker's normal job channel to the backend's standard OpenAI endpoint. A
+  2xx answer means vision-capable; anything else means text-only. Results are
+  cached per worker+model, discovered in the background at worker connect (the
+  dashboard never waits on probes), and refreshable from the dashboard: a
+  <strong>Rediscover vision</strong> button re-probes everything, and each model's badge
+  (vision / no vision / unknown) is clickable to re-probe that one model.
+  Requests containing <code>image_url</code> content parts are routed only to workers
+  whose model is <em>known</em> to support vision; unknown is never trusted.
+  <code>/v1/models</code> reports <code>vision: true</code> when any connected worker serves the
+  model. No vision-capable worker =&gt; clean <code>503 no_vision_worker</code>. Workers
+  stay standard OpenAI backends — no special endpoints or protocol required
+  (<code>--vision NAME</code> remains as a manual override only).</li>
 <li><strong>Speed measurement</strong> — a synthetic benchmark on worker connect plus a
   rolling window of real tok/s samples from traffic.</li>
-<li><strong>Prompt-cache friendly</strong> — send <code>x-relay-cache-key</code> and the session stays
-  sticky to the worker that already holds the KV cache (LRU, 512 keys).</li>
+<li><strong>Prefix-match routing (prompt-cache friendly)</strong> — each worker keeps one
+  bounded record of its last successful request (messages + the assistant
+  reply it produced). Incoming requests are scored by the longest conversation
+  prefix they share with each worker's record, counted from the first message
+  and stopping at the first difference; the highest-scoring worker wins, so
+  continuations land on the machine whose KV cache is already warm. Ties break
+  least-recently-dispatched (never-used workers first); owner-first still
+  applies. Records expire after 30 minutes and are cleared on any failure,
+  cancellation, or disconnect — a worker is never trusted after an uncertain
+  outcome. The full original request is always forwarded unchanged; nothing is
+  injected from the record.</li>
 <li><strong>Auth that holds up</strong> — PBKDF2-hashed owner passwords, constant-time
   comparisons, optional shared guest token, session-cookie dashboard.</li>
 <li><strong>Streaming first-class</strong> — SSE chunks are proxied end to end; token usage
@@ -5896,6 +5930,12 @@ loopback), so machines behind NAT or firewalls need no ports forwarded.</p>
   dashboard, no prompt or response storage, request-size and rate limits.</li>
 </ul>
 <h2 id="quick-start">Quick start</h2>
+<blockquote>
+<p>Running your own inference node behind this relay? See
+<a href="docs/STRATA-NODE-SETUP-GUIDE.md"><code>docs/STRATA-NODE-SETUP-GUIDE.md</code></a>
+for the full Strata node setup (model download, tuned serve flags,
+benchmarks, and worker-attachment checklist).</p>
+</blockquote>
 <h3 id="1-run-the-server">1. Run the server</h3>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cargo<span class="w"> </span>build<span class="w"> </span>--release
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env<span class="w">        </span><span class="c1"># then fill in real secrets</span>
@@ -5959,8 +5999,16 @@ token usage tracking: prefill, generation, cached prefill) and worker
 registration. Keys route with their owner's priority and are deleted (usage
 included) when the key is revoked or the owner is deleted.</p>
 <h3 id="3-attach-a-worker">3. Attach a worker</h3>
+<p>Full walkthrough (binary downloads, checksums, flags, persistence, tier context):
+<a href="docs/HOW-TO-ADD-A-WORKER.md">docs/HOW-TO-ADD-A-WORKER.md</a>.</p>
 <p>On any machine with a local OpenAI-compatible model server (Ollama,
 LM Studio, vLLM, llama-swap, ...):</p>
+<blockquote>
+<p><strong>Setting up a GPU node running Qwen4-35B-A3B via Strata?</strong> Follow
+<a href="docs/STRATA-NODE-SETUP-GUIDE.md"><code>docs/STRATA-NODE-SETUP-GUIDE.md</code></a> —
+SSD-vs-HDD placement, tuned flags (<code>--kv k8v4</code>, MTP, 256k context),
+benchmarking, troubleshooting, and a pre-flight checklist for this relay.</p>
+</blockquote>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>relay-worker<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--server<span class="w"> </span>wss://relay.example.com<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--owner<span class="w"> </span>aaron<span class="w"> </span><span class="se">\</span>
@@ -6134,9 +6182,17 @@ silently under-serves. The <code>x-relay-preference</code> header still override
 <p>Optional request headers:</p>
 <ul>
 <li><code>x-relay-preference: fastest|slowest</code> — override pool preference.</li>
-<li><code>x-relay-cache-key: &lt;string&gt;</code> — pin this conversation to the worker that
-  served it before (prompt-cache affinity).</li>
 </ul>
+<p>Vision routing is automatic: any message whose <code>content</code> is an array containing
+an <code>image_url</code> part marks the request as needing a vision-capable worker. The
+relay inspects message structure only to classify it (same posture as cache-key
+derivation) — content is never stored.
+- <code>x-relay-cache-key: &lt;string&gt;</code> — optional client identifier. Routing no
+  longer depends on it (prefix-match scoring handles affinity), but when
+  present — or when the relay derives one from the conversation's first
+  non-system message (SHA-256, system prompts skipped) — it labels requests
+  with a stable dashboard client number. The hash is kept only as that label;
+  no conversation content is stored.</p>
 <h2 id="security-notes">Security notes</h2>
 <ul>
 <li>Workers <strong>must</strong> authenticate with an owner password or API key; a guest
@@ -6151,11 +6207,18 @@ silently under-serves. The <code>x-relay-preference</code> header still override
   loopback only (the bundled systemd unit does exactly this, hardened, as a
   dedicated unprivileged user).</li>
 <li>The relay keeps prompts and responses in memory only for the duration of a
-  request; the dashboard shows metadata (model, worker, status, duration),
-  never content.</li>
+  request, with one bounded exception: each worker holds a single prefix-match
+  record (its last successful request's messages plus the assistant reply) so
+  continuations can be routed to the warm machine. Records are scoped to one
+  caller+model, expire after 30 minutes, are cleared on failure/cancel/
+  disconnect, and are never logged or shown in the dashboard. Cache-key
+  derivation reads message content to hash it, but only the SHA-256 result is
+  kept (as a client label); the content itself is discarded.</li>
 <li>Never commit <code>.env</code> or the owners file — <code>.gitignore</code> covers both.</li>
 </ul>
 <h2 id="deploy-on-systemd">Deploy on systemd</h2>
+<p>Full walkthrough (env vars, systemd unit, owners/keys, ops notes, peer-to-peer direction):
+<a href="docs/HOW-TO-SETUP-A-SERVER.md">docs/HOW-TO-SETUP-A-SERVER.md</a>.</p>
 <p><code>deploy/model-relay.service</code> runs <code>relayd</code> as a dedicated unprivileged user
 (<code>llmcloud</code>, no login shell, no sudo) with sandboxing (<code>ProtectSystem</code>,
 <code>PrivateTmp</code>, <code>ProtectHome</code>, ...), reading secrets from an env file that is
