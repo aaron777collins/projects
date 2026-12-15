@@ -5,7 +5,7 @@
 ## 🔗 Quick Links
 
 - [View on GitHub](https://github.com/aaron777collins/model-relay)
-- [Latest Release: v0.5.0 — vision-aware routing, prefix-match cache affinity, worker pause toggle](https://github.com/aaron777collins/model-relay/releases/tag/v0.5.0) (December 14, 2026)
+- [Latest Release: v0.7.0](https://github.com/aaron777collins/model-relay/releases/tag/v0.7.0) (December 14, 2026)
 
 ## 📊 Project Details
 

@@ -21,7 +21,7 @@ A peer-to-peer, browser-based farming game with planting, upgrades, progression,
 
 ## How to play
 
-Open the page, pick a seed, click a plot to plant, wait for it to glow, click to harvest. Sell crops in the Barn, buy seeds/upgrades/land in the Shop, and level up to unlock fancier crops (🥕 → 🥔 → 🌽 → 🍅 → 🎃 → 🐉 → 🍍). Progress saves to your browser automatically.
+Open the page, pick a seed, click a plot to plant, wait for it to glow, click to harvest. Sell crops in the Barn, buy seeds/upgrades/land in the Shop, and level up to unlock fancier crops (🥕 → 🥔 → 🌽 → 🍅 → 🍉 → 🥭 → 🍍). Progress saves to your browser automatically.
 
 ### Upgrades
 - 🚿 **Watering Can** — crops grow faster
