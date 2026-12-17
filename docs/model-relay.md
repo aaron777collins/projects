@@ -10,7 +10,7 @@
 ## 📊 Project Details
 
 - **Primary Language:** Rust
-- **Languages Used:** Rust, JavaScript, CSS, HTML
+- **Languages Used:** Rust, HTML, JavaScript, CSS
 - **License:** None
 - **Created:** December 09, 2026
 - **Last Updated:** December 09, 2026
@@ -26,7 +26,7 @@ Run a small API on a server; attach GPUs around the world as workers; let
 each owner get their own machines back first — with transparent preemption,
 fast/slow pools, prefix-match prompt-cache routing, and a live dashboard.
 
-> **Source repo:** [`github.com/aaron777collins/model-relay`](https://github.com/aaron777collins/model-relay)
+> **Source repo:** [`github.com/Dougie777/model-relay`](https://github.com/Dougie777/model-relay) (fork of [aaron777collins/model-relay](https://github.com/aaron777collins/model-relay))
 > — this README is the single source of truth. The live server embeds it:
 > `GET /README.md` (and `/docs/HOW-TO-ADD-A-WORKER.md`,
 > `/docs/HOW-TO-SETUP-A-SERVER.md`) serve the same files, so the dashboard
@@ -302,6 +302,66 @@ sudo systemctl daemon-reload && sudo systemctl enable --now model-relay
 
 Adjust paths/user to your box. Put nginx or Caddy in front for TLS and a
 real domain.
+
+## Token contribution ledger & surplus access
+
+OpenMyToken turns idle compute into a bankable credit system. Every completed
+chat job earns **credits** for the machine's owner, weighted by speed against
+a rolling 30-day network-wide speed average (the "bar"): a machine at exactly
+the bar earns 1 credit per completion token; 2x the bar earns 2x; below the
+10 tok/s floor it earns at the floor rate; above 3x the bar it's capped.
+
+### The three access tiers
+
+1. **Credits > 0** — normal access, owner priority, standard preemption order.
+2. **Credits = 0, surplus-eligible** — throttled access to genuinely-idle
+   capacity, gated on:
+   - **Freshness**: the owner contributed tokens within the last 3 days
+     (`RELAY_SURPLUS_FRESHNESS_SECS`). Dormant owners lose withdrawal rights.
+   - **Dual-bound allowance**: `min(0.25 x 30d avg daily consumption,
+     0.50 x 30d contribution / 30)` tokens. Neither stale demand nor pure
+     contribution alone unlocks extraction; stop contributing and the
+     allowance decays to zero within ~30 days.
+   - **Utilization gate**: the pool queue must be empty and busy slots below
+     50% (`RELAY_SURPLUS_UTIL_THRESHOLD`). Surplus is measured idle capacity,
+     not vibes.
+   - **Rate limits**: `RELAY_MAX_SURPLUS_DAILY` tokens per owner per day
+     (default 50,000); `RELAY_MAX_SURPLUS_TPS` exposed for per-request
+     enforcement (v2).
+   - Surplus jobs still earn credits for the serving contributor.
+3. **Otherwise** — clean rejection with a distinct code: `surplus_expired`
+   (freshness), `no_credits` (no allowance yet), `surplus_unavailable`
+   (network busy / capacity exhausted), `surplus_daily_cap` (429).
+
+### Onboarding trial
+
+New owners may claim a one-time trial grant (`RELAY_SURPLUS_TRIAL_CREDITS`,
+default 500) funded from the network trial pool: 5% of the reserve slice
+(`RELAY_RESERVE_TRIAL_SLICE`) of all earnings accrues there before per-owner
+locking. The claim is permanent per owner name (anti-churn). Trial credits are
+spendable grants, not reserve-locked.
+
+### Solvency invariants (the network never runs a deficit)
+
+- **Micro**: 15% of every owner's earned credits is locked as a reserve
+  (`RELAY_RESERVE_RATIO`), so owed tokens never exceed available capacity.
+- **Macro**: network-wide surplus draws can never exceed surplus tokens
+  actually generated (`surplus_drawn <= surplus_generated`); a draw that would
+  breach the invariant is refused.
+
+### Environment tunables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RELAY_RESERVE_RATIO` | 0.15 | fraction of earned credits locked as reserve |
+| `RELAY_RESERVE_TRIAL_SLICE` | 0.05 | slice of reserve funding onboarding trials |
+| `RELAY_SURPLUS_TRIAL_CREDITS` | 500 | one-time new-owner grant |
+| `RELAY_SURPLUS_DEMAND_PCT` | 0.25 | demand-cap fraction of 30d avg consumption |
+| `RELAY_SURPLUS_SUPPLY_PCT` | 0.50 | supply-cap fraction of 30d contribution |
+| `RELAY_SURPLUS_FRESHNESS_SECS` | 259200 | 3-day contribution window |
+| `RELAY_SURPLUS_UTIL_THRESHOLD` | 0.50 | max busy-slot fraction for surplus draws |
+| `RELAY_MAX_SURPLUS_TPS` | 50 | per-owner token rate on surplus (v2 enforcement) |
+| `RELAY_MAX_SURPLUS_DAILY` | 50000 | per-owner daily surplus cap |
 
 ## Development
 
