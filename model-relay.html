@@ -5871,7 +5871,7 @@
 <h2 id="project-details">📊 Project Details</h2>
 <ul>
 <li><strong>Primary Language:</strong> Rust</li>
-<li><strong>Languages Used:</strong> Rust, JavaScript, CSS, HTML</li>
+<li><strong>Languages Used:</strong> Rust, HTML, JavaScript, CSS</li>
 <li><strong>License:</strong> None</li>
 <li><strong>Created:</strong> December 09, 2026</li>
 <li><strong>Last Updated:</strong> December 09, 2026</li>
@@ -5884,7 +5884,7 @@ outbound local model workers.</p>
 each owner get their own machines back first — with transparent preemption,
 fast/slow pools, prefix-match prompt-cache routing, and a live dashboard.</p>
 <blockquote>
-<p><strong>Source repo:</strong> <a href="https://github.com/aaron777collins/model-relay"><code>github.com/aaron777collins/model-relay</code></a>
+<p><strong>Source repo:</strong> <a href="https://github.com/Dougie777/model-relay"><code>github.com/Dougie777/model-relay</code></a> (fork of <a href="https://github.com/aaron777collins/model-relay">aaron777collins/model-relay</a>)
 — this README is the single source of truth. The live server embeds it:
 <code>GET /README.md</code> (and <code>/docs/HOW-TO-ADD-A-WORKER.md</code>,
 <code>/docs/HOW-TO-SETUP-A-SERVER.md</code>) serve the same files, so the dashboard
@@ -6262,6 +6262,105 @@ never committed:</p>
 </span></code></pre></div>
 <p>Adjust paths/user to your box. Put nginx or Caddy in front for TLS and a
 real domain.</p>
+<h2 id="token-contribution-ledger-surplus-access">Token contribution ledger &amp; surplus access</h2>
+<p>OpenMyToken turns idle compute into a bankable credit system. Every completed
+chat job earns <strong>credits</strong> for the machine's owner, weighted by speed against
+a rolling 30-day network-wide speed average (the "bar"): a machine at exactly
+the bar earns 1 credit per completion token; 2x the bar earns 2x; below the
+10 tok/s floor it earns at the floor rate; above 3x the bar it's capped.</p>
+<h3 id="the-three-access-tiers">The three access tiers</h3>
+<ol>
+<li><strong>Credits &gt; 0</strong> — normal access, owner priority, standard preemption order.</li>
+<li><strong>Credits = 0, surplus-eligible</strong> — throttled access to genuinely-idle
+   capacity, gated on:</li>
+<li><strong>Freshness</strong>: the owner contributed tokens within the last 3 days
+     (<code>RELAY_SURPLUS_FRESHNESS_SECS</code>). Dormant owners lose withdrawal rights.</li>
+<li><strong>Dual-bound allowance</strong>: <code>min(0.25 x 30d avg daily consumption,
+     0.50 x 30d contribution / 30)</code> tokens. Neither stale demand nor pure
+     contribution alone unlocks extraction; stop contributing and the
+     allowance decays to zero within ~30 days.</li>
+<li><strong>Utilization gate</strong>: the pool queue must be empty and busy slots below
+     50% (<code>RELAY_SURPLUS_UTIL_THRESHOLD</code>). Surplus is measured idle capacity,
+     not vibes.</li>
+<li><strong>Rate limits</strong>: <code>RELAY_MAX_SURPLUS_DAILY</code> tokens per owner per day
+     (default 50,000); <code>RELAY_MAX_SURPLUS_TPS</code> exposed for per-request
+     enforcement (v2).</li>
+<li>Surplus jobs still earn credits for the serving contributor.</li>
+<li><strong>Otherwise</strong> — clean rejection with a distinct code: <code>surplus_expired</code>
+   (freshness), <code>no_credits</code> (no allowance yet), <code>surplus_unavailable</code>
+   (network busy / capacity exhausted), <code>surplus_daily_cap</code> (429).</li>
+</ol>
+<h3 id="onboarding-trial">Onboarding trial</h3>
+<p>New owners may claim a one-time trial grant (<code>RELAY_SURPLUS_TRIAL_CREDITS</code>,
+default 500) funded from the network trial pool: 5% of the reserve slice
+(<code>RELAY_RESERVE_TRIAL_SLICE</code>) of all earnings accrues there before per-owner
+locking. The claim is permanent per owner name (anti-churn). Trial credits are
+spendable grants, not reserve-locked.</p>
+<h3 id="solvency-invariants-the-network-never-runs-a-deficit">Solvency invariants (the network never runs a deficit)</h3>
+<ul>
+<li><strong>Micro</strong>: 15% of every owner's earned credits is locked as a reserve
+  (<code>RELAY_RESERVE_RATIO</code>), so owed tokens never exceed available capacity.</li>
+<li><strong>Macro</strong>: network-wide surplus draws can never exceed surplus tokens
+  actually generated (<code>surplus_drawn &lt;= surplus_generated</code>); a draw that would
+  breach the invariant is refused.</li>
+</ul>
+<h3 id="environment-tunables">Environment tunables</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RELAY_RESERVE_RATIO</code></td>
+<td>0.15</td>
+<td>fraction of earned credits locked as reserve</td>
+</tr>
+<tr>
+<td><code>RELAY_RESERVE_TRIAL_SLICE</code></td>
+<td>0.05</td>
+<td>slice of reserve funding onboarding trials</td>
+</tr>
+<tr>
+<td><code>RELAY_SURPLUS_TRIAL_CREDITS</code></td>
+<td>500</td>
+<td>one-time new-owner grant</td>
+</tr>
+<tr>
+<td><code>RELAY_SURPLUS_DEMAND_PCT</code></td>
+<td>0.25</td>
+<td>demand-cap fraction of 30d avg consumption</td>
+</tr>
+<tr>
+<td><code>RELAY_SURPLUS_SUPPLY_PCT</code></td>
+<td>0.50</td>
+<td>supply-cap fraction of 30d contribution</td>
+</tr>
+<tr>
+<td><code>RELAY_SURPLUS_FRESHNESS_SECS</code></td>
+<td>259200</td>
+<td>3-day contribution window</td>
+</tr>
+<tr>
+<td><code>RELAY_SURPLUS_UTIL_THRESHOLD</code></td>
+<td>0.50</td>
+<td>max busy-slot fraction for surplus draws</td>
+</tr>
+<tr>
+<td><code>RELAY_MAX_SURPLUS_TPS</code></td>
+<td>50</td>
+<td>per-owner token rate on surplus (v2 enforcement)</td>
+</tr>
+<tr>
+<td><code>RELAY_MAX_SURPLUS_DAILY</code></td>
+<td>50000</td>
+<td>per-owner daily surplus cap</td>
+</tr>
+</tbody>
+</table>
 <h2 id="development">Development</h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cargo<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># unit + end-to-end routing/priority tests</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cargo<span class="w"> </span>clippy<span class="w"> </span>--all-targets
