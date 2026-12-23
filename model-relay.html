@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="stylesheets/extra.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1573,6 +1573,34 @@
     
   
     smartbudget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ultra-asteroids.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ultra-asteroids
   
 
     
@@ -5866,12 +5894,12 @@
 <h2 id="quick-links">🔗 Quick Links</h2>
 <ul>
 <li><a href="https://github.com/aaron777collins/model-relay">View on GitHub</a></li>
-<li><a href="https://github.com/aaron777collins/model-relay/releases/tag/v0.7.0">Latest Release: v0.7.0</a> (December 14, 2026)</li>
+<li><a href="https://github.com/aaron777collins/model-relay/releases/tag/v0.8.6">Latest Release: v0.8.6</a> (December 23, 2026)</li>
 </ul>
 <h2 id="project-details">📊 Project Details</h2>
 <ul>
 <li><strong>Primary Language:</strong> Rust</li>
-<li><strong>Languages Used:</strong> Rust, HTML, JavaScript, CSS</li>
+<li><strong>Languages Used:</strong> Rust, JavaScript, HTML, CSS, Shell</li>
 <li><strong>License:</strong> None</li>
 <li><strong>Created:</strong> December 09, 2026</li>
 <li><strong>Last Updated:</strong> December 09, 2026</li>
@@ -6018,14 +6046,18 @@ password, and add owners — or via the API:</p>
 </span></code></pre></div>
 <p>Owners can be listed in the dashboard, deleted, or have passwords reset
 (<code>DELETE /api/owners/{name}</code>, <code>POST /api/owners/{name}/password</code>). Owner
-passwords must be 8–256 printable ASCII characters.</p>
+passwords must be 8–256 printable ASCII characters. Anyone can also
+self-signup via the dashboard's <strong>Create account</strong> tab or
+<code>POST /api/signup</code> (name + password; email verification is not wired up
+yet). The founding names (doug, aaron) are reserved for admins.</p>
 <h3 id="2b-create-api-keys-optional">2b. Create API keys (optional)</h3>
 <p>Dashboard → <strong>Keys &amp; usage</strong> → create a key per owner (up to 8 each). The
 secret (<code>relay-…</code>) is shown exactly once; only its SHA-256 hash is stored.
-A key works everywhere an owner password works — API calls (with per-key
-token usage tracking: prefill, generation, cached prefill) and worker
-registration. Keys route with their owner's priority and are deleted (usage
-included) when the key is revoked or the owner is deleted.</p>
+API keys are the ONLY machine credential: owner passwords log into the
+dashboard and never work as API or worker bearer tokens. Keys carry per-key
+token usage tracking (prefill, generation, cached prefill), route with their
+owner's priority, and are deleted (usage included) when revoked or when the
+owner is deleted.</p>
 <h3 id="3-attach-a-worker">3. Attach a worker</h3>
 <p>Full walkthrough (binary downloads, checksums, flags, persistence, tier context):
 <a href="docs/HOW-TO-ADD-A-WORKER.md">docs/HOW-TO-ADD-A-WORKER.md</a>.</p>
@@ -6040,7 +6072,7 @@ benchmarking, troubleshooting, and a pre-flight checklist for this relay.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>relay-worker<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--server<span class="w"> </span>wss://relay.example.com<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--owner<span class="w"> </span>aaron<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--token<span class="w"> </span><span class="s2">"&lt;owner password&gt;"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--token<span class="w"> </span><span class="s2">"relay-&lt;api key&gt;"</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--backend<span class="w"> </span>http://127.0.0.1:11434/v1<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>--models<span class="w"> </span>llama3.2:3b
 </span></code></pre></div>
@@ -6064,12 +6096,12 @@ and re-advertises on every connect.</p>
 <tr>
 <td><code>--owner</code></td>
 <td>—</td>
-<td>Owner name this worker registers under (must match the token).</td>
+<td>Owner name this worker registers under (must match the key's owner).</td>
 </tr>
 <tr>
 <td><code>--token</code></td>
 <td><code>$RELAY_OWNER_PASSWORD</code></td>
-<td>Owner password or API key.</td>
+<td>An API key (<code>relay-…</code>) — the only machine credential; owner passwords no longer work.</td>
 </tr>
 <tr>
 <td><code>--backend</code></td>
@@ -6096,11 +6128,22 @@ and re-advertises on every connect.</p>
 <td>auto-detect</td>
 <td>Declare context windows <code>NAME=SIZE</code> (e.g. <code>qwen4=1m</code>); overrides detection.</td>
 </tr>
+<tr>
+<td><code>--no-auto-update</code></td>
+<td>off</td>
+<td>Disable self-update polling (<code>RELAY_WORKER_AUTOUPDATE=0</code> also disables it). See <a href="#worker-auto-update">Worker auto-update</a>.</td>
+</tr>
+<tr>
+<td><code>--update-interval-minutes</code></td>
+<td><code>60</code></td>
+<td>Minutes between release-manifest checks (env <code>RELAY_WORKER_UPDATE_INTERVAL_MINUTES</code>).</td>
+</tr>
 </tbody>
 </table>
 <h3 id="4-call-the-api">4. Call the API</h3>
-<p>Any OpenAI SDK works — point <code>base_url</code> at the relay and use an API key, an
-owner password (or guest token) as the Bearer credential:</p>
+<p>Any OpenAI SDK works — point <code>base_url</code> at the relay and use an API key
+(or guest token) as the Bearer credential. Owner passwords are dashboard-
+login only and are never accepted here:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>https://relay.example.com/v1/chat/completions<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer relay-&lt;key&gt;"</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
@@ -6176,6 +6219,16 @@ silently under-serves. The <code>x-relay-preference</code> header still override
 <td>WebSocket endpoint workers dial into</td>
 </tr>
 <tr>
+<td><code>GET /api/worker-release</code></td>
+<td>none</td>
+<td>Worker release manifest (auto-generated from the releases directory)</td>
+</tr>
+<tr>
+<td><code>GET /releases/{filename}</code></td>
+<td>none</td>
+<td>Download a published worker binary listed in the manifest</td>
+</tr>
+<tr>
 <td><code>GET /healthz</code></td>
 <td>none</td>
 <td>Liveness probe</td>
@@ -6221,10 +6274,110 @@ derivation) — content is never stored.
   non-system message (SHA-256, system prompts skipped) — it labels requests
   with a stable dashboard client number. The hash is kept only as that label;
   no conversation content is stored.</p>
+<h2 id="worker-auto-update">Worker auto-update</h2>
+<p><code>relay-worker</code> updates itself from the relay: no per-machine <code>scp</code> or manual
+restart on Linux nodes.</p>
+<h3 id="publishing-a-new-worker-version-operator">Publishing a new worker version (operator)</h3>
+<p>The relay scans its releases directory (<code>RELAY_RELEASES_DIR</code>, default
+<code>data/releases</code>; production <code>/opt/llm-cloud/releases</code>) on demand and computes
+each binary's SHA-256 automatically (cached by mtime+size). Publishing is one
+file drop — no manifest editing, no relay restart:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 1. Build the new worker (from the branch being deployed; version comes from Cargo.toml)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>cargo<span class="w"> </span>build<span class="w"> </span>--release<span class="w"> </span>--bin<span class="w"> </span>relay-worker
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># 2. Name it relay-worker-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt; and copy it to the releases directory</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>scp<span class="w"> </span>target/release/relay-worker<span class="w"> </span>clawd@app.collinspainting.ca:/tmp/relay-worker-0.8.0-linux-x86_64
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>ssh<span class="w"> </span>clawd@app.collinspainting.ca<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="s1">'sudo install -o llmcloud -g llmcloud -m 755 /tmp/relay-worker-0.8.0-linux-x86_64 \</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="s1">     /opt/llm-cloud/releases/relay-worker-0.8.0-linux-x86_64'</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># 3. Confirm the manifest advertises it (public endpoint)</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>curl<span class="w"> </span>-s<span class="w"> </span>https://openmytoken.com/api/worker-release<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+</span></code></pre></div>
+<ul>
+<li><strong>The filename is the manifest</strong>: <code>relay-worker-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;</code>
+  (append <code>.exe</code> for Windows). Platform key = Rust target <code>&lt;os&gt;-&lt;arch&gt;</code>:
+  <code>linux-x86_64</code>, <code>windows-x86_64</code>, <code>macos-aarch64</code>, <code>linux-aarch64</code>. Other
+  filenames in the directory are ignored.</li>
+<li>The highest semver per platform is that platform's target; <code>latest</code> is the
+  highest across all platforms. Keep older builds on disk or delete them —
+  workers only ever move forward.</li>
+<li>Manifest shape (<code>GET /api/worker-release</code>, public):
+  <code>{"schema":1,"latest":"0.8.0","protocol":2,"targets":[{"platform":"linux-x86_64","version":"0.8.0","sha256":"&lt;64 hex&gt;","url":"/releases/relay-worker-0.8.0-linux-x86_64","notes":"","min_protocol":2}]}</code>.
+  Binaries are served at <code>GET /releases/{filename}</code> (public; only files in the
+  scanned release set are servable).</li>
+</ul>
+<h3 id="how-workers-pick-it-up">How workers pick it up</h3>
+<ul>
+<li>Each worker polls <code>{relay}/api/worker-release</code> once at startup and then every
+  60 minutes (<code>--update-interval-minutes N</code> or env
+  <code>RELAY_WORKER_UPDATE_INTERVAL_MINUTES</code>). The URL derives from <code>--server</code>:
+  <code>wss://host/worker</code> → <code>https://host/api/worker-release</code> (plain <code>ws://</code>
+  loopback → <code>http://</code>).</li>
+<li>A release is applied only when its version is <strong>strictly newer</strong> (numeric
+  semver: <code>0.10.0 &gt; 0.9.0</code>), matches the worker's platform, and its
+  <code>min_protocol</code> is not above the worker's protocol.</li>
+<li><strong>Idle gate</strong>: the update only starts when no job is in flight (a busy
+  worker defers to the next check); the gate is re-checked after the download
+  and before the swap.</li>
+<li><strong>Verify before anything else</strong>: the binary streams over HTTPS into
+  <code>&lt;exe&gt;.new</code> while hashing; SHA-256 is compared against the manifest. On a
+  mismatch or download error the staged file is deleted, the running binary is
+  never touched, the worker logs loudly (error level), and retries with
+  exponential backoff (up to 16× the poll interval).</li>
+<li><strong>Swap + restart</strong>: current binary → <code>&lt;exe&gt;.prev</code> (rollback copy), staged →
+  <code>&lt;exe&gt;</code>, then on Linux/macOS the worker <code>exec()</code>s the new binary with its
+  original argv (same PID). On <strong>Windows</strong> a running <code>.exe</code> cannot be replaced:
+  the worker spawns the verified <code>&lt;exe&gt;.new</code> with the same argv and exits; the
+  new process promotes itself into the canonical path at startup.</li>
+<li>The worker needs write access to the directory holding its binary; if the
+  swap fails it logs the error and keeps running the current version.</li>
+<li>The worker sends its binary version in the <code>Register</code> frame (optional
+  additive field; <code>protocol</code> stays 2, old workers/relays interoperate). The
+  relay logs it and exposes it at <code>/api/status</code> → <code>workers[].version</code>; the
+  dashboard shows it next to the worker name.</li>
+</ul>
+<h3 id="rollback">Rollback</h3>
+<p>One machine (manual, using the <code>.prev</code> copy kept from the last update):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mv<span class="w"> </span>relay-worker<span class="w"> </span>relay-worker.broken<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mv<span class="w"> </span>relay-worker.prev<span class="w"> </span>relay-worker<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>relay-worker
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># restart the worker (systemd / supervisor)</span>
+</span></code></pre></div>
+<p>Auto-update is forward-only (monotonic): workers never downgrade on their own.
+To revert the fleet, publish a <strong>higher</strong> version number built from the old
+code (e.g. <code>0.8.1</code>).</p>
+<h3 id="opt-out-and-tuning">Opt-out and tuning</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--no-auto-update</code> flag</td>
+<td>Disable self-update for this worker</td>
+</tr>
+<tr>
+<td><code>RELAY_WORKER_AUTOUPDATE=0</code> (<code>false</code>/<code>off</code>/<code>no</code> also accepted)</td>
+<td>Same, via environment</td>
+</tr>
+<tr>
+<td><code>--update-interval-minutes N</code> / <code>RELAY_WORKER_UPDATE_INTERVAL_MINUTES=N</code></td>
+<td>Poll interval in minutes, default 60</td>
+</tr>
+<tr>
+<td><code>RELAY_RELEASES_DIR</code> (relay side)</td>
+<td>Releases directory, default <code>data/releases</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every check and update attempt is logged (<code>release check: up to date …</code>,
+<code>downloading …</code>, <code>sha256 verified</code>, <code>swapped …</code>, <code>restarting …</code>) with its
+result, so <code>journalctl -u &lt;worker&gt;</code> / the worker log tells the whole story.</p>
 <h2 id="security-notes">Security notes</h2>
 <ul>
-<li>Workers <strong>must</strong> authenticate with an owner password or API key; a guest
-  token can call the API but never register a worker.</li>
+<li>Workers <strong>must</strong> authenticate with an API key; a guest token can call the
+  API but never register a worker. Owner passwords log into the dashboard
+  only — they are never accepted as bearer credentials.</li>
 <li>The worker CLI refuses non-TLS (<code>ws://</code>) connections except to loopback.</li>
 <li>Worker connections carry WebSocket ping/pong keepalive (25s interval; a
   silent connection is dropped after 75s and reconnected).</li>
@@ -6251,58 +6404,63 @@ derivation) — content is never stored.
 (<code>llmcloud</code>, no login shell, no sudo) with sandboxing (<code>ProtectSystem</code>,
 <code>PrivateTmp</code>, <code>ProtectHome</code>, ...), reading secrets from an env file that is
 never committed:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>--no-create-home<span class="w"> </span>--shell<span class="w"> </span>/usr/sbin/nologin<span class="w"> </span>llmcloud
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/llm-cloud/<span class="o">{</span>target/release,data<span class="o">}</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>sudo<span class="w"> </span>install<span class="w"> </span>-m<span class="w"> </span><span class="m">755</span><span class="w"> </span>-o<span class="w"> </span>llmcloud<span class="w"> </span>-g<span class="w"> </span>llmcloud<span class="w"> </span>target/release/relayd<span class="w"> </span>/opt/llm-cloud/target/release/relayd
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>sudo<span class="w"> </span>cp<span class="w"> </span>.env.example<span class="w"> </span>/opt/llm-cloud/.env<span class="w">   </span><span class="c1"># then fill in real secrets</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>sudo<span class="w"> </span>chown<span class="w"> </span>llmcloud:llmcloud<span class="w"> </span>/opt/llm-cloud/.env<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/opt/llm-cloud/.env
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>llmcloud:llmcloud<span class="w"> </span>/opt/llm-cloud/data
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>sudo<span class="w"> </span>install<span class="w"> </span>-m<span class="w"> </span><span class="m">644</span><span class="w"> </span>deploy/model-relay.service<span class="w"> </span>/etc/systemd/system/model-relay.service
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>model-relay
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>--no-create-home<span class="w"> </span>--shell<span class="w"> </span>/usr/sbin/nologin<span class="w"> </span>llmcloud
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/llm-cloud/<span class="o">{</span>target/release,data<span class="o">}</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>sudo<span class="w"> </span>install<span class="w"> </span>-m<span class="w"> </span><span class="m">755</span><span class="w"> </span>-o<span class="w"> </span>llmcloud<span class="w"> </span>-g<span class="w"> </span>llmcloud<span class="w"> </span>target/release/relayd<span class="w"> </span>/opt/llm-cloud/target/release/relayd
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>sudo<span class="w"> </span>cp<span class="w"> </span>.env.example<span class="w"> </span>/opt/llm-cloud/.env<span class="w">   </span><span class="c1"># then fill in real secrets</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>sudo<span class="w"> </span>chown<span class="w"> </span>llmcloud:llmcloud<span class="w"> </span>/opt/llm-cloud/.env<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/opt/llm-cloud/.env
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>llmcloud:llmcloud<span class="w"> </span>/opt/llm-cloud/data
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>sudo<span class="w"> </span>install<span class="w"> </span>-m<span class="w"> </span><span class="m">644</span><span class="w"> </span>deploy/model-relay.service<span class="w"> </span>/etc/systemd/system/model-relay.service
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>model-relay
 </span></code></pre></div>
 <p>Adjust paths/user to your box. Put nginx or Caddy in front for TLS and a
 real domain.</p>
-<h2 id="token-contribution-ledger-surplus-access">Token contribution ledger &amp; surplus access</h2>
-<p>OpenMyToken turns idle compute into a bankable credit system. Every completed
+<h2 id="contribution-ledger-access-history-internal-machinery">Contribution ledger &amp; access history (internal machinery)</h2>
+<blockquote>
+<p><strong>Note (Dec 21 2026):</strong> the user-facing model is <strong>Earned Credits</strong> +
+<strong>Open Network Capacity</strong> — see "Contribution &amp; credit system" below. The
+ledger-level machinery described here (reserve lock, trial pool, internal
+allowance bounds) remains under the hood as one of the two stores behind the
+single <strong>Earned Credits</strong> number, and <code>surplus_expired</code>/<code>no_credits</code> are no
+longer emitted by the API (rejections carry <code>no_contribution_access</code>).</p>
+</blockquote>
+<p>OpenMyToken turns idle compute into a credit system. Every completed
 chat job earns <strong>credits</strong> for the machine's owner, weighted by speed against
 a rolling 30-day network-wide speed average (the "bar"): a machine at exactly
 the bar earns 1 credit per completion token; 2x the bar earns 2x; below the
-10 tok/s floor it earns at the floor rate; above 3x the bar it's capped.</p>
-<h3 id="the-three-access-tiers">The three access tiers</h3>
-<ol>
-<li><strong>Credits &gt; 0</strong> — normal access, owner priority, standard preemption order.</li>
-<li><strong>Credits = 0, surplus-eligible</strong> — throttled access to genuinely-idle
-   capacity, gated on:</li>
-<li><strong>Freshness</strong>: the owner contributed tokens within the last 3 days
-     (<code>RELAY_SURPLUS_FRESHNESS_SECS</code>). Dormant owners lose withdrawal rights.</li>
+10 tok/s floor it earns at the floor rate; above 3x the bar it's capped.
+Machines serving a slower model earn more credits per token (model
+normalization — see "Contribution &amp; credit system").</p>
+<h3 id="internal-ledger-accounting">Internal ledger accounting</h3>
+<p>The contribution ledger is one of the two stores summed into <strong>Earned
+Credits</strong> (<code>earned_credits()</code> = exchange balance + contribution spendable).
+Its internal allowance machinery still runs, but it is not a separate
+user-facing tier:</p>
+<ul>
+<li><strong>Freshness</strong>: the internal draw rights decay after 3 days without
+  contribution (<code>RELAY_SURPLUS_FRESHNESS_SECS</code>).</li>
 <li><strong>Dual-bound allowance</strong>: <code>min(0.25 x 30d avg daily consumption,
-     0.50 x 30d contribution / 30)</code> tokens. Neither stale demand nor pure
-     contribution alone unlocks extraction; stop contributing and the
-     allowance decays to zero within ~30 days.</li>
-<li><strong>Utilization gate</strong>: the pool queue must be empty and busy slots below
-     50% (<code>RELAY_SURPLUS_UTIL_THRESHOLD</code>). Surplus is measured idle capacity,
-     not vibes.</li>
+  0.50 x 30d contribution / 30)</code> tokens.</li>
+<li><strong>Utilization bound</strong>: the pool queue must be empty and busy slots below
+  50% (<code>RELAY_SURPLUS_UTIL_THRESHOLD</code>).</li>
 <li><strong>Rate limits</strong>: <code>RELAY_MAX_SURPLUS_DAILY</code> tokens per owner per day
-     (default 50,000); <code>RELAY_MAX_SURPLUS_TPS</code> exposed for per-request
-     enforcement (v2).</li>
-<li>Surplus jobs still earn credits for the serving contributor.</li>
-<li><strong>Otherwise</strong> — clean rejection with a distinct code: <code>surplus_expired</code>
-   (freshness), <code>no_credits</code> (no allowance yet), <code>surplus_unavailable</code>
-   (network busy / capacity exhausted), <code>surplus_daily_cap</code> (429).</li>
-</ol>
+  (default 50,000); <code>RELAY_MAX_SURPLUS_TPS</code> exposed for per-request
+  enforcement (v2).</li>
+<li>Jobs served on this pool still earn credits for the serving contributor.</li>
+</ul>
 <h3 id="onboarding-trial">Onboarding trial</h3>
 <p>New owners may claim a one-time trial grant (<code>RELAY_SURPLUS_TRIAL_CREDITS</code>,
 default 500) funded from the network trial pool: 5% of the reserve slice
 (<code>RELAY_RESERVE_TRIAL_SLICE</code>) of all earnings accrues there before per-owner
 locking. The claim is permanent per owner name (anti-churn). Trial credits are
-spendable grants, not reserve-locked.</p>
+spendable grants, not reserve-locked, and count toward Earned Credits.</p>
 <h3 id="solvency-invariants-the-network-never-runs-a-deficit">Solvency invariants (the network never runs a deficit)</h3>
 <ul>
-<li><strong>Micro</strong>: 15% of every owner's earned credits is locked as a reserve
+<li><strong>Micro</strong>: 10% of every owner's earned credits is locked as a reserve
   (<code>RELAY_RESERVE_RATIO</code>), so owed tokens never exceed available capacity.</li>
-<li><strong>Macro</strong>: network-wide surplus draws can never exceed surplus tokens
-  actually generated (<code>surplus_drawn &lt;= surplus_generated</code>); a draw that would
-  breach the invariant is refused.</li>
+<li><strong>Macro</strong>: network-wide internal allowance draws can never exceed the
+  tokens actually generated (<code>surplus_drawn &lt;= surplus_generated</code>); a draw
+  that would breach the invariant is refused.</li>
 </ul>
 <h3 id="environment-tunables">Environment tunables</h3>
 <table>
@@ -6316,7 +6474,7 @@ spendable grants, not reserve-locked.</p>
 <tbody>
 <tr>
 <td><code>RELAY_RESERVE_RATIO</code></td>
-<td>0.15</td>
+<td>0.10</td>
 <td>fraction of earned credits locked as reserve</td>
 </tr>
 <tr>
@@ -6347,23 +6505,177 @@ spendable grants, not reserve-locked.</p>
 <tr>
 <td><code>RELAY_SURPLUS_UTIL_THRESHOLD</code></td>
 <td>0.50</td>
-<td>max busy-slot fraction for surplus draws</td>
+<td>max busy-slot fraction for internal allowance draws</td>
 </tr>
 <tr>
 <td><code>RELAY_MAX_SURPLUS_TPS</code></td>
 <td>50</td>
-<td>per-owner token rate on surplus (v2 enforcement)</td>
+<td>per-owner token rate on internal allowance (v2 enforcement)</td>
 </tr>
 <tr>
 <td><code>RELAY_MAX_SURPLUS_DAILY</code></td>
 <td>50000</td>
-<td>per-owner daily surplus cap</td>
+<td>per-owner daily internal allowance cap</td>
 </tr>
 </tbody>
 </table>
+<h2 id="contribution-credit-system-dec-18-2026-corrected-dec-19-earned-credits-dec-21-2026">Contribution &amp; credit system (Dec 18 2026; corrected Dec 19; Earned Credits Dec 21 2026)</h2>
+<p>The user-facing model has <strong>one number</strong> and <strong>one idle-capacity concept</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>What it represents</th>
+<th>What it provides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Earned Credits</strong></td>
+<td><code>exchange balance + contribution spendable</code> — one canonical number, permanent (never expires)</td>
+<td>A spendable currency: guaranteed priority when the network is busy, and access to the whole network. Using the network spends them</td>
+</tr>
+<tr>
+<td><strong>Open Network Capacity</strong> (availability score)</td>
+<td>Verified compute capacity offered over time (effective throughput × eligible time) over a rolling 7-day window</td>
+<td>Access to capacity that is idle right now, shared by contribution potential — equal contribution potential → equal share</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Earned Credits</strong> collapse the two internal stores (exchange balance and
+contribution spendable) into a single dashboard number via
+<code>RelayCore::earned_credits(owner)</code>. There is no migration: both stores remain
+the source of truth underneath, and their sum is the number the access gate,
+the scheduler's priority classification, the dashboard JSON, and spend checks
+all key off. Earned Credits are a currency — not a standing permission — and
+are spent when the network is used (reserve on request, settle on completion).</p>
+<p>All of a member's nodes, requests, and connections are aggregated — opening
+additional connections never raises entitlement.</p>
+<h3 id="exchange-accounting">Exchange accounting</h3>
+<p>When one member's node performs verified work for another:</p>
+<ul>
+<li>The provider's balance increases by the work's credit value; the
+  requester's balance decreases by the same amount (zero-sum, busy or idle).</li>
+<li>Credit value uses the speed-bar valuation, normalized per model:
+  <code>ratio = avg_speed(baseline model) / avg_speed(model)</code>, clamped
+  <code>[0.25, 4.0]</code>, requiring at least 5 samples (<code>MIN_MODEL_SAMPLES</code>) in the
+  trailing 30-day window. Serving a slower model earns more credits per token,
+  so operators at par for their own model earn the same. The ratio is 1.0
+  (no-op) until a second model serves jobs.</li>
+<li>Self-service work (your node serving your own requests) earns nothing.</li>
+<li>Each completed request is recorded exactly once (dedupe by lease id).</li>
+</ul>
+<p>Earned Credits are <strong>permanent</strong>: both the supplied (+) and consumed (−)
+sides accumulate in a permanent ledger and <strong>never expire</strong>. A balance is the
+running total of supplies minus consumptions. The audit history of individual
+exchanges is capped for storage, but pruning old audit entries never changes
+a balance. Only the availability score rolls (recomputed continuously from
+verified uptime and throughput; new members earn immediately, no 7-day wait).</p>
+<p>Negative balances are allowed and are NOT a cash debt: they neither block
+use of Open Network Capacity nor reduce the availability-score share. They
+only mean "you have consumed more than you supplied so far." Supplying work
+again increases the balance.</p>
+<h3 id="scheduling">Scheduling</h3>
+<ul>
+<li><strong>Sole requester:</strong> can use all otherwise-unused capacity, even with a
+  negative balance.</li>
+<li><strong>Contention</strong> (queued demand or capacity fully consumed): requesters are
+  classified at admission time.</li>
+<li><strong>Credit holder</strong> = <code>earned_credits(owner) &gt; 0</code>. The credit class claims
+    capacity <strong>first</strong> — a credit holder is never queued behind a member
+    without credits. Within the class, entitlement is proportional to earned
+    balance (equal balances → equal shares); unused credit shares
+    redistribute among active credit holders. Credit-vs-credit never
+    preempts.</li>
+<li><strong>General class</strong> = everyone else. Gets <code>total capacity − credit claim</code> —
+    i.e. idle capacity — split by the existing availability-score entitlement
+    math, with unused shares redistributed. General-vs-general sharing is
+    unchanged from Dec 19.</li>
+<li><strong>Bumping (last resort):</strong> if a credit holder's request would queue, no
+    slot is free, and a candidate worker has in-flight general-class jobs,
+    the <strong>most recently started</strong> general job on that worker is bumped; its
+    caller receives a retryable <code>503 preempted</code> and the credit lease is
+    granted. Guards: never preempt a credit-class job; never preempt a
+    machine owner's own work; a job preempted once is never preempted again;
+    one preemption per worker per 30 s (<code>PREEMPT_COOLDOWN_SECS</code>, env
+    overridable); at most one preemption per arriving request.</li>
+<li>Entitlements are not hard limits: an active requester can absorb unused
+    shares other active requesters are not using — spare capacity is never
+    left idle. Members who are not requesting hold no capacity. Extra
+    connections never raise a share; all of a member's load is aggregated per
+    member.</li>
+<li><strong>Credit-paid requests:</strong> each request holds a reservation of its
+    estimated cost, settled on completion or released on failure, so balances
+    can never be double-spent. The single <code>earned_credits()</code> accessor is the
+    one number for gate, classification, dashboard, and spend checks.</li>
+<li><strong>Owner's own machines</strong> are always free and exempt from all of the above;
+  an owner can preemptively reclaim their own node from a borrower only when
+  no other network slot can backfill.</li>
+<li><strong>Rebalancing delay:</strong> shares are recomputed at request boundaries (lease
+  start/drop). A new general requester is served as running requests complete;
+  worst case wait is bounded by the per-request duration cap (300 s) or the
+  output token limit, whichever comes first. A credit holder may bump a
+  general job instead of waiting.</li>
+</ul>
+<h3 id="access-gate">Access gate</h3>
+<p>A member drawing on NETWORK capacity must currently have one of:</p>
+<ol>
+<li>a verified contributing node online (within the disconnect grace
+   period, <code>RELAY_DISCONNECT_GRACE_SECS</code>), or</li>
+<li><code>earned_credits &gt; 0</code> (exchange balance + contribution credits spendable).</li>
+</ol>
+<p>Otherwise the request is rejected with <code>no_contribution_access</code> (403).
+Owners with their own capacity online are always exempt.</p>
+<h3 id="abuse-monitoring-flagging-only">Abuse monitoring (flagging only)</h3>
+<p><code>src/abuse.rs</code> passively watches for reciprocal-traffic rings (mutual
+exchange above a threshold), disposable-account churn, and replayed exchange
+ids. Flags surface on the admin dashboard; nothing is auto-blocked.</p>
+<h3 id="migration-notes">Migration notes</h3>
+<ul>
+<li>The two ledgers (the exchange ledger and the contribution ledger —
+  credits, reserve lock, onboarding trial, internal allowance machinery) both
+  remain under the hood and are untouched. Nothing is moved or converted
+  between them: the single user-facing number <strong>Earned Credits</strong> is the
+  <code>earned_credits()</code> accessor = exchange balance + contribution spendable.
+  The old per-store dashboard fields (including <code>legacy_spendable</code>) are gone
+  from the owner view; the breakdown stays available for audit.</li>
+<li>New stores are created on first run: <code>data/exchange.json</code>,
+  <code>data/availability.json</code>, <code>data/abuse.json</code>.</li>
+</ul>
+<h3 id="environment-tunables_1">Environment tunables</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RELAY_AVAILABILITY_WINDOW_SECS</code></td>
+<td>604800</td>
+<td>Availability-score rolling window (Open Network Capacity sharing, 7 days)</td>
+</tr>
+<tr>
+<td><code>RELAY_DISCONNECT_GRACE_SECS</code></td>
+<td>300</td>
+<td>Grace before a disconnect stops earning</td>
+</tr>
+<tr>
+<td><code>PREEMPT_COOLDOWN_SECS</code></td>
+<td>30</td>
+<td>Per-worker cooldown between credit bumps</td>
+</tr>
+</tbody>
+</table>
+<p><code>RELAY_EXCHANGE_WINDOW_SECS</code> (formerly the 7-day exchange expiry) and
+<code>RELAY_ALLOCATION_SPLIT</code> (formerly the fixed 50/50 pool split) were removed by
+the Dec 19 2026 correction: earned credits are permanent and admission is
+proportional with redistribution.</p>
 <h2 id="development">Development</h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cargo<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># unit + end-to-end routing/priority tests</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cargo<span class="w"> </span>clippy<span class="w"> </span>--all-targets
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>cargo<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># unit + end-to-end routing/priority tests</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cargo<span class="w"> </span>clippy<span class="w"> </span>--all-targets
 </span></code></pre></div>
 <h2 id="license">License</h2>
 <p>MIT</p>
