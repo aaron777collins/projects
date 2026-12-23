@@ -91,6 +91,7 @@ nav:
       - plant-it-td: plant-it-td.md
       - projects-test: projects-test.md
       - smartbudget: smartbudget.md
+      - ultra-asteroids: ultra-asteroids.md
     - Java:
       - 2DTestGame: 2DTestGame.md
       - Basic-Browser: Basic-Browser.md
