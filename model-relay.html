@@ -5961,20 +5961,17 @@ so the docs never drift from GitHub.</p>
 <h3 id="build-the-worker-locally">Build the worker locally</h3>
 <p>Same binary, from source — cross-platform (Linux, Windows, macOS; build on
 the platform you run, or cross-compile with
-<code>cargo build --release --target &lt;triple&gt;</code>; from a Mac to x86_64 Linux, run
-<code>deploy/cross/build-linux-x86_64.sh</code>, which needs zig):</p>
+<code>cargo build --release --target &lt;triple&gt;</code>):</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Dougie777/model-relay
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">cd</span><span class="w"> </span>model-relay
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cargo<span class="w"> </span>build<span class="w"> </span>--release<span class="w"> </span>--bin<span class="w"> </span>relay-worker<span class="w">     </span><span class="c1"># Rust 1.89+, edition 2024</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cargo<span class="w"> </span>build<span class="w"> </span>--release<span class="w"> </span>--bin<span class="w"> </span>relay-worker<span class="w">     </span><span class="c1"># Rust 1.85+, edition 2024</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># binary: target/release/relay-worker</span>
 </span></code></pre></div>
 <h2 id="run-your-own-server">Run your own server</h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cargo<span class="w"> </span>build<span class="w"> </span>--release
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env<span class="w">        </span><span class="c1"># set RELAY_DASHBOARD_PASSWORD at minimum</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>./target/release/relayd<span class="w">     </span><span class="c1"># reads ./.env; data goes to ./data</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>./target/release/relayd
 </span></code></pre></div>
-<p>relayd reads <code>.env</code> from the directory it runs in. A variable already set in
-the environment wins over the file.</p>
 <p>Opens an embedded dashboard on <code>http://127.0.0.1:8395/</code>. Full walkthrough —
 env vars, hardened systemd unit, TLS reverse proxy, owners and keys:
 <a href="docs/HOW-TO-SETUP-A-SERVER.md">docs/HOW-TO-SETUP-A-SERVER.md</a>.</p>
@@ -5986,11 +5983,16 @@ env vars, hardened systemd unit, TLS reverse proxy, owners and keys:
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"model":"llama3.2:3b","messages":[{"role":"user","content":"Hi"}]}'</span>
 </span></code></pre></div>
-<p>Optional path prefixes (combine, any order, at most two): <code>/fast/</code> prefer the
-fastest workers, <code>/slow/</code> prefer the leisurely ones, and a context floor like
-<code>/256k/</code> or <code>/1m/</code> only routes to workers advertising at least that context.
-The <code>x-relay-preference</code> header (<code>fast</code> or <code>slow</code>; <code>fastest</code> and <code>slowest</code>
-also work) overrides the <code>/fast/</code> or <code>/slow/</code> prefix.</p>
+<p>Optional path prefixes (combine, any order, at most two): on COLD requests —
+where no connected worker holds a meaningful prefix of the conversation
+(under ~2048 estimated tokens) — workers are ranked by measured speed,
+FASTEST by default, including the bare <code>/v1/</code> endpoint. An explicit <code>/slow/</code>
+ranks slowest first; <code>/fast/</code> stays fastest-first. A conversation that is
+already warm on a worker — including one opened with a large shared system
+prompt — stays there even with the default: the reusable KV cache beats raw
+speed. A context floor like <code>/256k/</code> or <code>/1m/</code> only routes to workers
+advertising at least that context. The <code>x-relay-preference: fastest|slowest</code>
+header overrides the speed choice on the bare endpoint.</p>
 <h2 id="features">Features</h2>
 <ul>
 <li><strong>Owner priority</strong> — a request from an owner is served by that owner's own
@@ -5998,9 +6000,10 @@ also work) overrides the <code>/fast/</code> or <code>/slow/</code> prefix.</p>
 <li><strong>Preemption with re-issue</strong> — when an owner needs a machine back, borrowed
   requests are cancelled; not-yet-started ones are transparently re-issued to
   another worker. Guests are preempted before other owners.</li>
-<li><strong>Fast / slow pools</strong> — rank workers by measured speed; <code>fast</code> requests
-  fall back to any free matching worker, <code>slow</code> requests prefer the
-  leisurely ones.</li>
+<li><strong>Speed-blend routing (fast by default)</strong> — on a cold request (no worker
+  holds a meaningful conversation prefix) workers are ranked by measured
+  decode speed, fastest first by default; <code>/fast/</code> and <code>/slow/</code> make the
+  choice explicit, and warm conversations stay cache-pinned regardless.</li>
 <li><strong>Vision-aware routing</strong> — the relay discovers vision support itself by
   probing each worker model with a tiny 1x1-image completion; requests with
   <code>image_url</code> parts only route to workers known to support vision.</li>
@@ -6036,10 +6039,6 @@ also work) overrides the <code>/fast/</code> or <code>/slow/</code> prefix.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>cargo<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># unit + end-to-end routing/priority tests</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>cargo<span class="w"> </span>clippy<span class="w"> </span>--all-targets
 </span></code></pre></div>
-<p>CI (<code>.github/workflows/ci.yml</code>) runs the build with rustc warnings denied,
-the full test suite and a <code>node --check</code> of the dashboard script on Linux and
-macOS, plus the library tests five times at 64 threads to catch races. Clippy
-is reported there but does not fail the run yet.</p>
 <h2 id="license">License</h2>
 <p>MIT</p>
 
