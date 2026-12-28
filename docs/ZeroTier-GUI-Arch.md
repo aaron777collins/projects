@@ -21,7 +21,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg?style=flat-square)](https://github.com/aaron777collins/ZeroTier-GUI-Arch/blob/master/LICENSE)
 
-**A Linux Frontend/Backend for ZeroTier**
+**A Linux Frontend/Backend for ZeroTier (Combination of 2 OTHER projects)**
 
 ### Manage Networks
 <img src="img/managenetworks1.png " width="1000">

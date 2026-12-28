@@ -5,7 +5,7 @@
 ## 🔗 Quick Links
 
 - [View on GitHub](https://github.com/aaron777collins/model-relay)
-- [Latest Release: v0.8.7](https://github.com/aaron777collins/model-relay/releases/tag/v0.8.7) (December 24, 2026)
+- [Latest Release: v0.8.8](https://github.com/aaron777collins/model-relay/releases/tag/v0.8.8) (December 27, 2026)
 
 ## 📊 Project Details
 
